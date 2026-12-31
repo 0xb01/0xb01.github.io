@@ -1,140 +1,54 @@
 # ==============================================================================
-# Technical Skills & Hobbies Data (_data/techstack.yml)
+# Skills & Tools (_data/techstack.yml)
 # ==============================================================================
-# Single source of truth for skill categories in the right sidebar drawer and resume.
-#
-# FIELDS FOR EACH CATEGORY:
-# - name: Category title (e.g. Languages, Desktop & Systems, Backend, Frontend)
-# - icon: Font Awesome icon class (e.g. fa-desktop, fa-server, fa-code, fa-database, fa-tools, fa-palette)
-# - show_in: Display target: 'sidebar' (panel only), 'resume' (resume only), or 'both'
-# - items: List of skills / tools (clicking tags in the sidebar filters projects)
-#
-# HOBBIES SECTION:
-# - Rendered in the sidebar drawer with custom icons and labels.
+# Rendered in the CV view. Set show: false on any category to hide it.
 # ==============================================================================
 
 categories:
   - name: Languages
-    icon: fa-language
-    show_in: resume  # resume, sidebar, or both
-    items:
-      - English
-      - Filipino
-      - Waray-waray (Dialect)
-      - Cebuano (Dialect)
+    show: true
+    items: [Cebuano (Dialect), English, Filipino, Waray-Waray (Dialect)]
 
   - name: Desktop & Systems
-    icon: fa-desktop
-    show_in: both
-    items:
-      - C++
-      - C#
-      - Qt
-      - VB.NET
-      - Xojo
-      - Batch
-      - PowerShell
-      - Black Box Reverse Engineering
+    show: true
+    items: [Bash, Batch, Black Box Reverse Engineering, C#, C++, PowerShell, Rust, Visual Basic .NET, Xojo]
 
-  - name: AI
-    icon: fa-brain
-    show_in: both
-    items:
-      - Gemini
-      - Qwen
-      - Hermes
-      - Pi
-      - LM Studio
-      - Ollama
-      - OpenCode
+  - name: AI Assistants
+    show: true
+    items: [Claude, Google Antigravity, LM Studio, OpenCode]
 
   - name: Backend & APIs
-    icon: fa-server
-    show_in: both
-    items:
-      - NodeJS
-      - Python
-      - PHP
-      - Java
-      - Lua
-      - REST APIs
-      - Cloudflare Workers
-      - Steam Web API
-      - Postman
+    show: true
+    items: [Cloudflare Workers, Java, Lua, Node.js, PHP, Postman, Python, REST APIs, Steam Web API]
 
   - name: Frontend & Web
-    icon: fa-code
-    show_in: both
-    items:
-      - HTML5
-      - CSS3
-      - JavaScript
-      - TypeScript
-      - WordPress
+    show: true
+    items: [CSS, HTML, JavaScript, TypeScript, WordPress]
 
   - name: DevOps & Automation
-    icon: fa-tools
-    show_in: both
-    items:
-      - Docker
-      - Git
-      - GitHub Actions
-      - Make (Integromat)
-      - n8n
-      - Node-RED
-      - Bash / Shell
-      - Google Cloud
-      - Alibaba Cloud
+    show: true
+    items: [Alibaba Cloud, Bash, Docker, Git, GitHub Actions, Google Cloud, Make (Integromat), n8n, Node-RED]
 
   - name: Mobile & Extensions
-    icon: fa-puzzle-piece
-    show_in: both
-    items:
-      - Android SDK
-      - Android Studio
-      - WebExtensions API
-      - Obsidian API
+    show: true
+    items: [Android SDK, Android Studio, Kotlin, Obsidian API, WebExtensions API]
 
   - name: IoT & Hardware
-    icon: fa-microchip
-    show_in: both
-    items:
-      - Raspberry Pi
-      - Industrial Automation
-      - Device Provisioning
-      - Embedded Linux
+    show: true
+    items: [Device Provisioning, Embedded Linux, Industrial Automation, Raspberry Pi]
 
   - name: Database
-    icon: fa-database
-    show_in: both
-    items:
-      - MySQL
-      - PostgreSQL
-      - SQLite
+    show: true
+    items: [MySQL, PostgreSQL, SQLite]
 
   - name: Creative & Media
-    icon: fa-palette
-    show_in: both
-    items:
-      - Photoshop
-      - Premiere
-      - DaVinci Resolve
-      - Final Cut
-      - OBS Studio
-      - Camtasia Studio
-      - Bethesda Creation Kit
+    show: true
+    items: [Adobe Photoshop, Adobe Premiere Pro, Bethesda Creation Kit, Camtasia, DaVinci Resolve, Final Cut Pro, OBS Studio]
 
-# Hobbies (max 6 items)
 hobbies:
-  - name: Modding Games
-    icon: fa-hammer
-  - name: Music
-    icon: fa-headphones
-  - name: Learning Tech
-    icon: fa-code
-  - name: Japanese
-    icon: fa-language
-  - name: Gaming
-    icon: fa-gamepad
-  - name: Reading
-    icon: fa-book
+  - Gaming
+  - Japanese
+  - Learning Tech
+  - Modding Games
+  - Music
+  - Reading

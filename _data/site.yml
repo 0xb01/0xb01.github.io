@@ -1,0 +1,58 @@
+# ==============================================================================
+# Site Settings, Navigation & Layout (_data/site.yml)
+# ==============================================================================
+# Edit brand, default theme, nav links, footer links, home section order,
+# and page titles/subtitles here without touching HTML templates.
+# ==============================================================================
+
+title: "banikaz"
+title-alt: "John Nichols Ranara"
+domain: banikaz.online
+default_theme: light  # light | dark
+
+# Top navigation bar (routes map to views in index.html)
+navigation:
+  - label: /home
+    route: home
+  - label: /projects
+    route: projects
+  - label: /writing
+    route: writing
+  - label: /cv
+    route: cv
+  - label: /contact
+    route: contact
+
+# Footer links (right side)
+footer_links:
+  - label: rss
+    url: /feed.xml
+  - label: sitemap
+    url: /sitemap.xml
+
+# Home page layout controls
+home:
+  show_github_activity: true
+  expand_first_experience: true
+  projects_limit: 6
+  # Reorder or omit any of: experience, education, projects, writing
+  sections:
+    - experience
+    - education
+    - projects
+    - writing
+
+# Section & page headings / subtitles
+pages:
+  projects:
+    title: Projects
+    subtitle: Desktop tools, charting libraries, extensions, and edge utilities.
+  writing:
+    title: Writing
+    subtitle: Engineering notes, architecture write-ups, and software investigations.
+  cv:
+    title: Curriculum Vitae
+    print_label: print / save pdf
+  contact:
+    title: Contact
+    submit_label: send message

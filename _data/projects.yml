@@ -1,159 +1,109 @@
 # ==============================================================================
-# Projects Showcase Data (_data/projects.yml)
+# Projects (_data/projects.yml)
 # ==============================================================================
-# Single source of truth for all projects shown in the Projects grid & search.
-#
-# FIELDS FOR EACH ENTRY:
+# Fields per entry:
 # - name: Project title
-# - year: Release or active development year (used in year filter)
-# - description: Summary of features, purpose, or problem solved
-# - tech_stack: List of technologies used (used in live search & filter dropdowns)
-# - url: Live deployment URL or repository link (leave "" if closed/internal)
-# - visibility: 'public' (shows View button), 'private' (work), or 'closed' (personal/internal)
+# - year: Release or active year
+# - description: Short summary
+# - stack: Flat list of technologies (optional `primary:` shown on Home)
+# - url: Public URL or repo link (leave "" if private/closed)
+# - visibility: public | private | closed
 # ==============================================================================
 
-- name: "NativeXYPlot"
+- name: Super Games Collection
   year: 2026
-  description: "Native Xojo API 2 Graph & Chart Engine"
-  tech_stack:
-    - category: "Desktop Application"
-      items:
-        - Xojo
-  url: "https://github.com/0xb01/NativeXYPlot"
-  visibility: public # public, private, closed
-
-- name: "Haha"
-  year: 2026
-  description: Worker that serves game details using Steam Web API and some other goodies.
-  tech_stack:
-    - category: "Backend & APIs"
-      items:
-        - Cloudflare Workers
-        - Steam Web API
-    - category: "Frontend & Web"
-      items:
-        - TypeScript
-        - JavaScript
-        - HTML5
-        - CSS3
-  url: "https://haha.n1kk0.workers.dev/"
+  description: Play nostalgia NES games on your browser!
+  stack: [CSS, HTML, JavaScript, TypeScript]
+  url: https://github.com/0xb01/Super-Games-Collection
   visibility: public
 
-- name: "ADM"
+- name: Sift
   year: 2026
-  description: AutoFill Data Cleaner for Microsoft Edge.
-  tech_stack:
-    - category: "Desktop Application"
-      items:
-        - C++
-        - Qt
-  url: ""
-  visibility: closed
+  description: Preview media frame-by-frame by hovering over media files.
+  stack: [Rust]
+  url: https://github.com/0xb01/Sift
+  visibility: public
 
-- name: "Kana Practice"
+- name: Increase Player Limit
+  year: 2026
+  description: Increases the vanilla 4-player lobby up to 16 players using Cloudflare Tunnel.
+  stack: [C#]
+  url: https://github.com/0xb01/STS2-IncreasePlayerLimit
+  visibility: public
+
+- name: Endless+
+  year: 2026
+  description: A Slay the Spire 2 mod that lets us loop the game endlessly.
+  stack: [C#]
+  url: https://github.com/0xb01/STS2-EndlessPlus
+  visibility: public
+
+- name: NativeXYPlot
+  year: 2026
+  description: Native Xojo API 2 Graph & Chart Engine
+  stack: [Xojo]
+  url: https://github.com/0xb01/NativeXYPlot
+  visibility: public
+
+- name: Haha
+  year: 2026
+  description: Worker that serves game details using Steam Web API and some other goodies.
+  stack: [Cloudflare Workers, CSS, HTML, JavaScript, Steam Web API, TypeScript]
+  url: https://haha.n1kk0.workers.dev/
+  visibility: public
+
+- name: Kana Practice
   year: 2026
   description: Interactive web app for practicing Japanese Hiragana and Katakana.
-  tech_stack:
-    - category: "Frontend & Web"
-      items:
-        - JavaScript
-        - HTML5
-        - CSS3
+  stack: [CSS, HTML, JavaScript]
   url: /kana/
   visibility: public
 
-- name: "Zzzzz"
+- name: Zzzzz
   year: 2026
   description: Obsidian plugin that finds problematic files.
-  tech_stack:
-    - category: "Extensions & Plugins"
-      items:
-        - NodeJS
-        - TypeScript
-        - JavaScript
-        - HTML5
-        - CSS3
+  stack: [CSS, JavaScript, TypeScript]
   url: https://github.com/0xb01/zzzzz
   visibility: public
 
-- name: "Auto Incognito"
+- name: Auto Incognito
   year: 2026
   description: Browser extension that automatically opens specified websites in incognito mode.
-  tech_stack:
-    - category: "Extensions & Plugins"
-      items:
-        - NodeJS
-        - JavaScript
-        - HTML5
-        - CSS3
+  stack: [CSS, HTML, JavaScript]
   url: https://github.com/0xb01/auto-incognito-filter
   visibility: public
 
-- name: "Banikaz"
+- name: Banikaz
   year: 2026
   description: Personal portfolio and blog website powered by GitHub Pages.
-  tech_stack:
-    - category: "Frontend & Web"
-      items:
-        - JavaScript
-        - HTML5
-        - CSS3
+  stack: [CSS, HTML, JavaScript, Python]
   url: https://github.com/0xb01/0xb01.github.io
   visibility: public
 
-- name: "AkoCalc"
+- name: AkoCalc
   year: 2025
   description: In-line calculator with variables, basic arithmetic, and currency conversions.
-  tech_stack:
-    - category: "Desktop Application"
-      items:
-        - C#
-  url: ""
-  visibility: closed
-
-- name: "StarfieldBatchMeshFix"
-  year: 2024
-  description: A mesh path migration tool for Starfield v1.11.36
-  tech_stack:
-    - category: "Desktop Application"
-      items:
-        - VB.NET
-        - Black Box Reverse Engineering
-  url: https://github.com/0xb01/StarfieldBatchMeshFix
-  visibility: closed
-
-- name: "TnT"
-  year: 2023
-  description: Personal library and unified launcher for managing PC games.
-  tech_stack:
-    - category: "Desktop Application"
-      items:
-        - C#
-    - category: "Tooling & Scripting"
-      items:
-        - PowerShell
-        - Postman
+  stack: [C#]
   url: ""
   visibility: private
 
-- name: "Bleepr"
-  year: 2019
-  description: Push-to-bleep now with a full soundboard, and a roulette for random sound playback.
-  tech_stack:
-    - category: "Desktop Application"
-      items:
-        - C++
-        - Qt
-  url: https://github.com/0xb01/Bleepr
+- name: StarfieldBatchMeshFix
+  year: 2024
+  description: A mesh path migration tool for Starfield v1.11.36
+  stack: [Black Box Reverse Engineering, Visual Basic .NET]
+  url: https://github.com/0xb01/StarfieldBatchMeshFix
+  visibility: closed
+
+- name: Replay Buffer SFX
+  year: 2024
+  description: Sound triggers (startup, replay saved, stopped, error) for OBS' Replay Buffer.
+  stack: [Lua]
+  url: "https://github.com/0xb01/OBS-ReplayBufferSFX"
   visibility: public
 
-- name: "Haiyan: PC Booster"
+- name: Haiyan PC Booster
   year: 2017
-  description: "All-in-one Windows PC optimization tool."
-  tech_stack:
-    - category: "Desktop Application"
-      items:
-        - VB.NET
-        - Batch
+  description: All-in-one Windows PC optimization tool.
+  stack: [Batch, Visual Basic .NET]
   url: ""
   visibility: private
