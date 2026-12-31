@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 """
 Kana Practice - Hiragana and Katakana pronunciation practice tool
-with selectable character rows and reverse mode
+with selectable rows (basic, voiced, yōon), flexible Romaji, and reverse modes.
 """
 
-import random
 import os
+import random
 
-# Kana data organized by row
 HIRAGANA_BY_ROW = {
     'a': {'あ': 'a', 'い': 'i', 'う': 'u', 'え': 'e', 'お': 'o'},
     'k': {'か': 'ka', 'き': 'ki', 'く': 'ku', 'け': 'ke', 'こ': 'ko'},
@@ -21,10 +20,21 @@ HIRAGANA_BY_ROW = {
     'w': {'わ': 'wa', 'を': 'wo', 'ん': 'n'},
     'g': {'が': 'ga', 'ぎ': 'gi', 'ぐ': 'gu', 'げ': 'ge', 'ご': 'go'},
     'z': {'ざ': 'za', 'じ': 'ji', 'ず': 'zu', 'ぜ': 'ze', 'ぞ': 'zo'},
-    'd': {'だ': 'da', 'ぢ': 'dji', 'づ': 'dzu', 'で': 'de', 'ど': 'do'},
+    'd': {'だ': 'da', 'ぢ': 'ji', 'づ': 'zu', 'で': 'de', 'ど': 'do'},
     'b': {'ば': 'ba', 'び': 'bi', 'ぶ': 'bu', 'べ': 'be', 'ぼ': 'bo'},
     'p': {'ぱ': 'pa', 'ぴ': 'pi', 'ぷ': 'pu', 'ぺ': 'pe', 'ぽ': 'po'},
-    'v': { 'ゔ': 'vu'}
+    'v': {'ゔ': 'vu'},
+    'ky': {'きゃ': 'kya', 'きゅ': 'kyu', 'きょ': 'kyo'},
+    'sh': {'しゃ': 'sha', 'しゅ': 'shu', 'しょ': 'sho'},
+    'ch': {'ちゃ': 'cha', 'ちゅ': 'chu', 'ちょ': 'cho'},
+    'ny': {'にゃ': 'nya', 'にゅ': 'nyu', 'にょ': 'nyo'},
+    'hy': {'ひゃ': 'hya', 'ひゅ': 'hyu', 'ひょ': 'hyo'},
+    'my': {'みゃ': 'mya', 'みゅ': 'myu', 'みょ': 'myo'},
+    'ry': {'りゃ': 'rya', 'りゅ': 'ryu', 'りょ': 'ryo'},
+    'gy': {'ぎゃ': 'gya', 'ぎゅ': 'gyu', 'ぎょ': 'gyo'},
+    'j': {'じゃ': 'ja', 'じゅ': 'ju', 'じょ': 'jo'},
+    'by': {'びゃ': 'bya', 'びゅ': 'byu', 'びょ': 'byo'},
+    'py': {'ぴゃ': 'pya', 'ぴゅ': 'pyu', 'ぴょ': 'pyo'},
 }
 
 KATAKANA_BY_ROW = {
@@ -40,378 +50,338 @@ KATAKANA_BY_ROW = {
     'w': {'ワ': 'wa', 'ヲ': 'wo', 'ン': 'n'},
     'g': {'ガ': 'ga', 'ギ': 'gi', 'グ': 'gu', 'ゲ': 'ge', 'ゴ': 'go'},
     'z': {'ザ': 'za', 'ジ': 'ji', 'ズ': 'zu', 'ゼ': 'ze', 'ゾ': 'zo'},
-    'd': {'ダ': 'da', 'ヂ': 'dji', 'ヅ': 'dzu', 'デ': 'de', 'ド': 'do'},
+    'd': {'ダ': 'da', 'ヂ': 'ji', 'ヅ': 'zu', 'デ': 'de', 'ド': 'do'},
     'b': {'バ': 'ba', 'ビ': 'bi', 'ブ': 'bu', 'ベ': 'be', 'ボ': 'bo'},
-    'p': {'パ': 'pa', 'ピ': 'pi', 'プ': 'pu', 'ペ': 'pe', 'ポ': 'po'}
+    'p': {'パ': 'pa', 'ピ': 'pi', 'プ': 'pu', 'ペ': 'pe', 'ポ': 'po'},
+    'v': {'ヴ': 'vu'},
+    'ky': {'キャ': 'kya', 'キュ': 'kyu', 'キョ': 'kyo'},
+    'sh': {'シャ': 'sha', 'シュ': 'shu', 'ショ': 'sho'},
+    'ch': {'チャ': 'cha', 'チュ': 'chu', 'チョ': 'cho'},
+    'ny': {'ニャ': 'nya', 'ニュ': 'nyu', 'ニョ': 'nyo'},
+    'hy': {'ヒャ': 'hya', 'ヒュ': 'hyu', 'ヒョ': 'hyo'},
+    'my': {'ミャ': 'mya', 'ミュ': 'myu', 'ミョ': 'myo'},
+    'ry': {'リャ': 'rya', 'リュ': 'ryu', 'リョ': 'ryo'},
+    'gy': {'ギャ': 'gya', 'ギュ': 'gyu', 'ギョ': 'gyo'},
+    'j': {'ジャ': 'ja', 'ジュ': 'ju', 'ジョ': 'jo'},
+    'by': {'ビャ': 'bya', 'ビュ': 'byu', 'ビョ': 'byo'},
+    'py': {'ピャ': 'pya', 'ピュ': 'pyu', 'ピョ': 'pyo'},
 }
 
-ROW_INFO = [
-    ('a', 'A', 'あ'), ('k', 'K', 'か'), ('s', 'S', 'さ'), ('t', 'T', 'た'),
-    ('n', 'N', 'な'), ('h', 'H', 'は'), ('m', 'M', 'ま'), ('y', 'Y', 'や'),
-    ('r', 'R', 'ら'), ('w', 'W', 'わ'), ('g', 'G', 'が'), ('z', 'Z', 'ざ'),
-    ('d', 'D', 'だ'), ('b', 'B', 'ば'), ('p', 'P', 'ぱ'), ('v', 'V', 'ゔ')
-]
+ROMAJI_ALIASES = {
+    'し': ('shi', 'si'), 'シ': ('shi', 'si'),
+    'ち': ('chi', 'ti'), 'チ': ('chi', 'ti'),
+    'つ': ('tsu', 'tu'), 'ツ': ('tsu', 'tu'),
+    'ふ': ('fu', 'hu'), 'フ': ('fu', 'hu'),
+    'を': ('wo', 'o'), 'ヲ': ('wo', 'o'),
+    'ん': ('n', 'nn', "n'"), 'ン': ('n', 'nn', "n'"),
+    'じ': ('ji', 'zi'), 'ジ': ('ji', 'zi'),
+    'ぢ': ('ji', 'di', 'dji'), 'ヂ': ('ji', 'di', 'dji'),
+    'づ': ('zu', 'du', 'dzu'), 'ヅ': ('zu', 'du', 'dzu'),
+    'しゃ': ('sha', 'sya'), 'シャ': ('sha', 'sya'),
+    'しゅ': ('shu', 'syu'), 'シュ': ('shu', 'syu'),
+    'しょ': ('sho', 'syo'), 'ショ': ('sho', 'syo'),
+    'ちゃ': ('cha', 'tya', 'cya'), 'チャ': ('cha', 'tya', 'cya'),
+    'ちゅ': ('chu', 'tyu', 'cyu'), 'チュ': ('chu', 'tyu', 'cyu'),
+    'ちょ': ('cho', 'tyo', 'cyo'), 'チョ': ('cho', 'tyo', 'cyo'),
+    'じゃ': ('ja', 'jya', 'zya'), 'ジャ': ('ja', 'jya', 'zya'),
+    'じゅ': ('ju', 'jyu', 'zyu'), 'ジュ': ('ju', 'jyu', 'zyu'),
+    'じょ': ('jo', 'jyo', 'zyo'), 'ジョ': ('jo', 'jyo', 'zyo'),
+}
 
 BASIC_ROWS = ['a', 'k', 's', 't', 'n', 'h', 'm', 'y', 'r', 'w']
 VOICED_ROWS = ['g', 'z', 'd', 'b', 'p', 'v']
+YOON_ROWS = ['ky', 'sh', 'ch', 'ny', 'hy', 'my', 'ry', 'gy', 'j', 'by', 'py']
+
+ROW_INFO = [
+    ('a', 'A', 'あ/ア'), ('k', 'K', 'か/カ'), ('s', 'S', 'さ/サ'), ('t', 'T', 'た/タ'),
+    ('n', 'N', 'な/ナ'), ('h', 'H', 'は/ハ'), ('m', 'M', 'ま/マ'), ('y', 'Y', 'や/ヤ'),
+    ('r', 'R', 'ら/ラ'), ('w', 'W', 'わ/ワ'), ('g', 'G', 'が/ガ'), ('z', 'Z', 'ざ/ザ'),
+    ('d', 'D', 'だ/ダ'), ('b', 'B', 'ば/バ'), ('p', 'P', 'ぱ/パ'), ('v', 'V', 'ゔ/ヴ'),
+    ('ky', 'KY', 'きゃ/キャ'), ('sh', 'SH', 'しゃ/シャ'), ('ch', 'CH', 'ちゃ/チャ'),
+    ('ny', 'NY', 'にゃ/ニャ'), ('hy', 'HY', 'ひゃ/ヒャ'), ('my', 'MY', 'みゃ/ミャ'),
+    ('ry', 'RY', 'りゃ/リャ'), ('gy', 'GY', 'ぎゃ/ギャ'), ('j', 'J', 'じゃ/ジャ'),
+    ('by', 'BY', 'びゃ/ビャ'), ('py', 'PY', 'ぴゃ/ピャ'),
+]
+VALID_ROWS = {r[0] for r in ROW_INFO}
 
 
 def clear_screen():
-    """Clear the terminal screen."""
     os.system('cls' if os.name == 'nt' else 'clear')
 
 
+def accepted_romaji(item):
+    return ROMAJI_ALIASES.get(item['character'], (item['answer'],))
+
+
+def display_romaji(item):
+    if item['character'] in ('ぢ', 'ヂ'):
+        return 'ji / di'
+    if item['character'] in ('づ', 'ヅ'):
+        return 'zu / du'
+    return item['answer']
+
+
 def print_header():
-    """Print the application header."""
-    print("\n" + "=" * 50)
-    print("       🎌  Kana Practice  🎌")
-    print("=" * 50)
-    print()
+    print("\n" + "=" * 52)
+    print("                 Kana Practice")
+    print("=" * 52 + "\n")
 
 
 def print_row_table():
-    """Print the row selection table."""
-    print("  Row  | Basic | Voiced")
-    print("  -----|-------|-------")
-    for row_code, row_label, sample in ROW_INFO:
-        row_type = "Voiced" if row_code in VOICED_ROWS else "Basic"
-        print(f"   {row_label}   |  {sample}    |  {row_type}")
+    print("  Basic : " + ", ".join(r.upper() for r in BASIC_ROWS))
+    print("  Voiced: " + ", ".join(r.upper() for r in VOICED_ROWS))
+    print("  Yōon  : " + ", ".join(r.upper() for r in YOON_ROWS))
     print()
 
 
 def get_user_selection():
-    """Get user's selection for which kana sets and rows to practice."""
-    print("Select practice mode (you can select multiple, e.g., '1 2 3'):")
-    print("  [1] Kana → Romaji (type pronunciation)")
-    print("  [2] Romaji → Kana (type character)")
-    print("  [3] Romaji → Kana (multiple choice)")
-    print()
-    
+    print("Select practice mode (multiple allowed, e.g. '1 3'):")
+    print("  [1] Kana → Romaji (type)")
+    print("  [2] Romaji → Kana (type)")
+    print("  [3] Romaji → Kana (choice)\n")
+
+    mode_map = {'1': 'normal', '2': 'reverse_type', '3': 'reverse_multi'}
     while True:
-        mode_input = input("Enter your choice(s): ").strip()
-        mode_choices = mode_input.replace(',', ' ').split()
-        
-        if not mode_choices:
-            print("Please select at least one mode.")
+        raw = input("Enter choice(s): ").strip().replace(',', ' ').split()
+        if not raw:
+            print("Select at least one mode.")
             continue
-        
-        practice_modes = []
+        modes = []
         valid = True
-        for choice in mode_choices:
-            if choice == '1':
-                practice_modes.append('normal')
-            elif choice == '2':
-                practice_modes.append('reverse_type')
-            elif choice == '3':
-                practice_modes.append('reverse_multi')
+        for token in raw:
+            if token in mode_map:
+                if mode_map[token] not in modes:
+                    modes.append(mode_map[token])
             else:
-                print(f"Invalid choice: '{choice}'. Please enter 1, 2, or 3.")
+                print(f"Invalid choice: '{token}'. Enter 1, 2, or 3.")
                 valid = False
                 break
-        
-        if valid and practice_modes:
+        if valid and modes:
             break
-    
-    # If multiple modes selected, use 'all', otherwise use the single mode
-    practice_mode = 'all' if len(practice_modes) > 1 else practice_modes[0]
-    
-    print()
-    print("Select character type:")
+
+    print("\nSelect script:")
     print("  [1] Hiragana (あいうえお)")
     print("  [2] Katakana (アイウエオ)")
-    print("  [3] Both")
-    print()
-    
+    print("  [3] Both\n")
+
     while True:
-        type_choice = input("Enter your choice (1/2/3): ").strip()
-        if type_choice == '1':
+        c = input("Enter choice (1/2/3): ").strip()
+        if c == '1':
             char_type = 'hiragana'
             break
-        elif type_choice == '2':
+        if c == '2':
             char_type = 'katakana'
             break
-        elif type_choice == '3':
+        if c == '3':
             char_type = 'both'
             break
-        else:
-            print("Invalid choice. Please enter 1, 2, or 3.")
-    
-    print()
-    print("-" * 50)
-    print("Select character rows to practice:")
-    print("-" * 50)
+        print("Invalid choice. Enter 1, 2, or 3.")
+
+    print("\n" + "-" * 52)
+    print("Select rows:")
+    print("-" * 52)
     print_row_table()
-    print("Examples:")
-    print("  - Type 'A K S' for A, K, S rows only")
-    print("  - Type 'all' for all rows")
-    print("  - Type 'basic' for basic rows only (A, K, S, T, N, H, M, Y, R, W)")
-    print("  - Type 'voiced' for voiced rows only (G, Z, D, B, P)")
-    print()
-    
+    print("Shortcuts: 'basic', 'voiced', 'yoon', 'all', or e.g. 'a k s sh'\n")
+
     while True:
         row_input = input("Enter rows: ").strip().lower()
-        
         if row_input == 'all':
             selected_rows = [r[0] for r in ROW_INFO]
             break
-        elif row_input == 'basic':
-            selected_rows = BASIC_ROWS
+        if row_input == 'basic':
+            selected_rows = list(BASIC_ROWS)
             break
-        elif row_input == 'voiced':
-            selected_rows = VOICED_ROWS
+        if row_input == 'voiced':
+            selected_rows = list(VOICED_ROWS)
             break
-        else:
-            row_letters = row_input.replace(',', ' ').split()
-            selected_rows = []
-            valid = True
-            for letter in row_letters:
-                letter = letter.lower()
-                if letter in [r[0] for r in ROW_INFO]:
-                    selected_rows.append(letter)
-                else:
-                    print(f"Invalid row: '{letter}'. Please try again.")
-                    valid = False
-                    break
-            if valid and selected_rows:
+        if row_input in ('yoon', 'yōon'):
+            selected_rows = list(YOON_ROWS)
+            break
+
+        tokens = row_input.replace(',', ' ').split()
+        selected_rows = []
+        valid = True
+        for token in tokens:
+            if token in VALID_ROWS:
+                if token not in selected_rows:
+                    selected_rows.append(token)
+            else:
+                print(f"Invalid row: '{token}'.")
+                valid = False
                 break
-            elif valid:
-                print("No valid rows selected. Please try again.")
-    
+        if valid and selected_rows:
+            break
+        if valid:
+            print("Select at least one row.")
+
     print(f"\nSelected rows: {', '.join(r.upper() for r in selected_rows)}")
-    return practice_mode, char_type, selected_rows
+    return modes, char_type, selected_rows
 
 
-def build_practice_queue(practice_mode, char_type, selected_rows):
-    """Build the queue of characters to practice."""
-    queue = []
-    
-    # Build base queue
+def build_practice_queue(modes, char_type, selected_rows):
+    base = []
     if char_type in ('hiragana', 'both'):
         for row in selected_rows:
-            row_data = HIRAGANA_BY_ROW.get(row, {})
-            for kana, romaji in row_data.items():
-                queue.append({'character': kana, 'answer': romaji, 'type': 'Hiragana'})
-    
+            for kana, romaji in HIRAGANA_BY_ROW.get(row, {}).items():
+                base.append({'character': kana, 'answer': romaji, 'type': 'Hiragana'})
+
     if char_type in ('katakana', 'both'):
         for row in selected_rows:
-            row_data = KATAKANA_BY_ROW.get(row, {})
-            for kana, romaji in row_data.items():
-                queue.append({'character': kana, 'answer': romaji, 'type': 'Katakana'})
-    
-    # Create mode-specific queues
-    final_queue = []
-    
-    if practice_mode == 'normal':
-        for item in queue:
-            final_queue.append({**item, 'mode': 'normal'})
-    elif practice_mode == 'reverse_type':
-        for item in queue:
-            final_queue.append({**item, 'mode': 'reverse_type'})
-    elif practice_mode == 'reverse_multi':
-        for item in queue:
-            final_queue.append({**item, 'mode': 'reverse_multi'})
-    elif practice_mode == 'all':
-        for item in queue:
-            final_queue.append({**item, 'mode': 'normal'})
-            final_queue.append({**item, 'mode': 'reverse_type'})
-            final_queue.append({**item, 'mode': 'reverse_multi'})
-    
-    random.shuffle(final_queue)
-    return final_queue
+            for kana, romaji in KATAKANA_BY_ROW.get(row, {}).items():
+                base.append({'character': kana, 'answer': romaji, 'type': 'Katakana'})
+
+    queue = [{**item, 'mode': mode} for mode in modes for item in base]
+    random.shuffle(queue)
+    return queue
 
 
 def generate_multiple_choice(correct_item, queue):
-    """Generate multiple choice options for reverse mode."""
-    # Filter items of same type
-    same_type = [item for item in queue if item['type'] == correct_item['type']]
-    
-    # Get wrong choices
-    wrong_items = [item for item in same_type if item['character'] != correct_item['character']]
-    random.shuffle(wrong_items)
-    
-    # Select 3 wrong answers
-    choices = [correct_item] + wrong_items[:3]
+    seen = {correct_item['character']}
+    pool = []
+    for item in queue:
+        if item['type'] == correct_item['type'] and item['character'] not in seen:
+            seen.add(item['character'])
+            pool.append(item)
+
+    random.shuffle(pool)
+    wrong_choices = pool[:3]
+
+    if len(wrong_choices) < 3:
+        table = KATAKANA_BY_ROW if correct_item['type'] == 'Katakana' else HIRAGANA_BY_ROW
+        fallback = [
+            {'character': k, 'answer': r, 'type': correct_item['type']}
+            for row in table.values()
+            for k, r in row.items()
+            if k not in seen
+        ]
+        random.shuffle(fallback)
+        wrong_choices.extend(fallback[:3 - len(wrong_choices)])
+
+    choices = [correct_item] + wrong_choices
     random.shuffle(choices)
-    
     return choices
 
 
 def run_practice(queue):
-    """Run the practice session."""
     correct = 0
     wrong = 0
     wrong_answers = []
     total = len(queue)
-    
+
+    mode_labels = {
+        'normal': 'Kana → Romaji',
+        'reverse_type': 'Romaji → Kana (type)',
+        'reverse_multi': 'Romaji → Kana (choice)',
+    }
+
     for i, item in enumerate(queue, 1):
         clear_screen()
-        print()
-        
-        mode_display = {
-            'normal': 'Kana→Romaji',
-            'reverse_type': 'Romaji→Kana (type)',
-            'reverse_multi': 'Romaji→Kana (choice)'
-        }
-        print(f"  [{i}/{total}]  Type: {item['type']}  |  Mode: {mode_display.get(item['mode'], 'Unknown')}")
-        print()
-        
+        print(f"\n  [{i}/{total}]  {item['type']}  |  {mode_labels[item['mode']]}\n")
+
         if item['mode'] == 'reverse_multi':
-            # Reverse multiple choice: show romaji, select kana
-            print()
-            print(f"          {item['answer']}")
-            print()
-            print()
-            print("  Select the correct character:")
-            print()
-            
+            print(f"\n          {display_romaji(item)}\n")
             choices = generate_multiple_choice(item, queue)
             for idx, choice in enumerate(choices, 1):
                 print(f"    [{idx}]  {choice['character']}")
             print()
-            
+            valid_nums = [str(n) for n in range(1, len(choices) + 1)]
             while True:
-                answer = input("  Your choice (1-4): ").strip()
-                if answer in ['1', '2', '3', '4']:
-                    selected_idx = int(answer) - 1
-                    selected_char = choices[selected_idx]['character']
-                    if selected_char == item['character']:
+                ans = input(f"  Choice (1-{len(choices)}, or 'quit'): ").strip().lower()
+                if ans == 'quit':
+                    return correct, wrong, wrong_answers
+                if ans in valid_nums:
+                    picked = choices[int(ans) - 1]['character']
+                    if picked == item['character']:
                         print("  ✓ Correct!")
                         correct += 1
                     else:
-                        print(f"  ✗ Wrong! The answer was: {item['character']}")
+                        print(f"  ✗ Wrong! Expected: {item['character']}")
                         wrong += 1
-                        wrong_answers.append({**item, 'userTyped': selected_char})
+                        wrong_answers.append({**item, 'userTyped': picked})
                     break
-                elif answer.lower() == 'quit':
-                    print(f"\nEnding practice early. You completed {i-1} of {total} characters.")
-                    return correct, wrong, wrong_answers
-                else:
-                    print("  Please enter 1-4")
-        
+                print(f"  Enter 1-{len(choices)}.")
+
         elif item['mode'] == 'reverse_type':
-            # Reverse type: show romaji, type the kana character
-            print()
-            print()
-            print(f"          {item['answer']}")
-            print()
-            print()
-            
-            answer = input("Type the kana character: ").strip()
-            
-            if answer == 'quit':
-                print(f"\nEnding practice early. You completed {i-1} of {total} characters.")
+            print(f"\n          {display_romaji(item)}\n")
+            ans = input(f"  Type {item['type']} character (or 'quit'): ").strip()
+            if ans.lower() == 'quit':
                 break
-            
-            if answer == item['character']:
-                print("✓ Correct!")
+            if ans == item['character']:
+                print("  ✓ Correct!")
                 correct += 1
             else:
-                print(f"✗ Wrong! The answer was: {item['character']}")
+                print(f"  ✗ Wrong! Expected: {item['character']}")
                 wrong += 1
-                wrong_answers.append({**item, 'userTyped': answer})
-        
+                wrong_answers.append({**item, 'userTyped': ans})
+
         else:
-            # Normal mode: show kana, type romaji
-            print()
-            print()
-            print(f"          {item['character']}")
-            print()
-            print()
-            
-            answer = input("Input: ").strip().lower()
-            
-            if answer == 'quit':
-                print(f"\nEnding practice early. You completed {i-1} of {total} characters.")
+            print(f"\n          {item['character']}\n")
+            ans = input("  Romaji (or 'quit'): ").strip().lower()
+            if ans == 'quit':
                 break
-            
-            if answer == item['answer'].lower():
-                print("✓ Correct!")
+            if ans in accepted_romaji(item):
+                print("  ✓ Correct!")
                 correct += 1
             else:
-                print(f"✗ Wrong! The answer was: {item['answer']}")
+                print(f"  ✗ Wrong! Expected: {display_romaji(item)}")
                 wrong += 1
-                wrong_answers.append({**item, 'userTyped': answer})
-    
+                wrong_answers.append({**item, 'userTyped': ans})
+
     return correct, wrong, wrong_answers
 
 
-def show_results(correct, wrong, total_attempted, wrong_answers):
-    """Show the final results."""
+def show_results(correct, wrong, wrong_answers):
     clear_screen()
-    print("\n" + "=" * 50)
-    print("           Practice Complete!")
-    print("=" * 50)
-    
-    if total_attempted > 0:
-        percentage = round((correct / total_attempted) * 100)
-        print(f"\n  Final Score: {percentage}%")
-        print(f"\n  Correct:  {correct}")
-        print(f"  Wrong:    {wrong}")
-        print(f"  Total:    {total_attempted}")
-        
-        print("\n  ", end="")
-        if percentage >= 90:
-            print("🎉 Excellent! You're a kana master!")
-        elif percentage >= 70:
-            print("👍 Great job! Keep practicing!")
-        elif percentage >= 50:
-            print("📚 Good effort! Practice makes perfect!")
-        else:
-            print("💪 Don't give up! Try again!")
-        
-        # Display wrong answers
-        if wrong_answers:
-            print("\n" + "-" * 50)
-            print("  Characters to Review:")
-            print("-" * 50)
-            for item in wrong_answers:
-                mode_str = {
-                    'normal': 'K→R',
-                    'reverse_type': 'R→K (type)',
-                    'reverse_multi': 'R→K (choice)'
-                }.get(item['mode'], '?')
-                
-                user_typed = item.get('userTyped', '?')
-                print(f"    [{mode_str}]  {item['character']}  ({item['type']})")
-                print(f"      Expected: {item['answer']}  |  You: {user_typed}")
-            print("-" * 50)
-    else:
-        print("\n  No characters were practiced.")
-    
-    print("\n" + "=" * 50)
+    total = correct + wrong
+    print("\n" + "=" * 52)
+    print("               Practice Complete")
+    print("=" * 52)
+
+    if total == 0:
+        print("\n  No characters practiced.\n")
+        return
+
+    pct = round((correct / total) * 100)
+    print(f"\n  Score: {pct}%  (Correct: {correct} | Wrong: {wrong} | Total: {total})")
+
+    if wrong_answers:
+        print("\n" + "-" * 52)
+        print("  Characters to Review:")
+        print("-" * 52)
+        for item in wrong_answers:
+            expected = display_romaji(item) if item['mode'] == 'normal' else item['character']
+            print(f"    {item['character']} ({item['type']}, {display_romaji(item)}) — expected: {expected} | you: {item['userTyped']}")
+        print("-" * 52)
+    print()
 
 
 def main():
-    """Main function to run the kana practice."""
-    clear_screen()
-    print_header()
-    
-    practice_mode, char_type, selected_rows = get_user_selection()
-    queue = build_practice_queue(practice_mode, char_type, selected_rows)
-    
-    correct, wrong, wrong_answers = run_practice(queue)
-    
-    show_results(correct, wrong, correct + wrong, wrong_answers)
-    
-    # Ask if user wants to practice again
-    print()
     while True:
-        again = input("Practice again? (y/n): ").strip().lower()
-        if again == 'y':
-            clear_screen()
-            main()
+        clear_screen()
+        print_header()
+        modes, char_type, selected_rows = get_user_selection()
+        queue = build_practice_queue(modes, char_type, selected_rows)
+
+        while True:
+            correct, wrong, wrong_answers = run_practice(queue)
+            show_results(correct, wrong, wrong_answers)
+
+            if wrong_answers:
+                retry = input("Practice missed only? (y/n): ").strip().lower()
+                if retry == 'y':
+                    queue = [{k: item[k] for k in ('character', 'answer', 'type', 'mode')} for item in wrong_answers]
+                    random.shuffle(queue)
+                    continue
             break
-        elif again == 'n':
-            print("\nThanks for practicing! Sayonara! 👋\n")
+
+        again = input("New session? (y/n): ").strip().lower()
+        if again != 'y':
+            print("\nSayonara!\n")
             break
-        else:
-            print("Please enter 'y' or 'n'.")
 
 
 if __name__ == '__main__':
     try:
         main()
-    except KeyboardInterrupt:
-        print("\n\nPractice interrupted. Goodbye! 👋\n")
-    except EOFError:
-        print("\n\nGoodbye! 👋\n")
+    except (KeyboardInterrupt, EOFError):
+        print("\n\nGoodbye!\n")
