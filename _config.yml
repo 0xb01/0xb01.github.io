@@ -1,7 +1,7 @@
 # ==============================================================================
 # Site Configuration (_config.yml)
 # ==============================================================================
-# Single source of truth for global site metadata, plugins, and build options.
+# Global Jekyll build & SEO settings. Content lives in _data/*.yml and _posts/.
 # ==============================================================================
 
 title: Banikaz
@@ -14,9 +14,6 @@ logo: /res/me.jpg
 baseurl: ""
 url: "https://banikaz.online"
 
-# ------------------------------------------------------------------------------
-# Author & Social Graph Metadata (Open Graph / Twitter Cards / SEO)
-# ------------------------------------------------------------------------------
 author:
   name: Banikaz
   email: banikaz@proton.me
@@ -33,19 +30,16 @@ social:
     - https://www.linkedin.com/in/jnr01
     - https://x.com/AuthenticEgg
 
-# ------------------------------------------------------------------------------
-# Build & Plugin Settings
-# ------------------------------------------------------------------------------
 markdown: kramdown
 plugins:
   - jekyll-feed
   - jekyll-sitemap
   - jekyll-seo-tag
 
-# Permalink schema for blog posts
+# Supports optional categories (existing categorized posts keep their URLs;
+# new posts without categories cleanly resolve to /:year/:month/:day/:title.html)
 permalink: /:categories/:year/:month/:day/:title.html
 
-# Excluded folders and files from final build output
 exclude:
   - .sass-cache/
   - .jekyll-cache/
@@ -57,14 +51,15 @@ exclude:
   - vendor/cache/
   - vendor/gems/
   - vendor/ruby/
+  - new-post.ps1
+  - new-post.sh
+  - README.md
 
-# ------------------------------------------------------------------------------
-# Collections & Layout Defaults
-# ------------------------------------------------------------------------------
-collections:
-  projects:
-    output: true
-
+# Minimal-post defaults: new files in _posts/ only need:
+#   ---
+#   title: Your Title
+#   ---
+# (layout, date from filename, timezone, and og:image are all automatic)
 defaults:
   - scope:
       path: ""
@@ -72,8 +67,3 @@ defaults:
     values:
       layout: "v2-post"
       image: "/res/me.jpg"
-  - scope:
-      path: ""
-      type: "projects"
-    values:
-      layout: "default"
