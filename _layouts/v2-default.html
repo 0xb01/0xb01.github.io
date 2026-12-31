@@ -1,45 +1,26 @@
+{%- assign default_theme = site.data.site.default_theme | default: 'light' -%}
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="{{ default_theme }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ page.title }} | {{ site.title }}</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <title>{% if page.title %}{{ page.title }} | {% endif %}{{ site.data.site.title }} &mdash; {{ site.data.site['title-alt'] }}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ site.favicon }}">
     <link rel="stylesheet" href="/res/style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script>
         (function() {
-            const savedTheme = localStorage.getItem('site-theme');
-            if (savedTheme) {
-                document.documentElement.setAttribute('data-theme', savedTheme);
-            } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-                document.documentElement.setAttribute('data-theme', 'light');
-            } else {
-                document.documentElement.setAttribute('data-theme', 'dark');
-            }
+            var saved = localStorage.getItem('site-theme');
+            var fallback = '{{ default_theme }}';
+            document.documentElement.setAttribute('data-theme', saved === 'dark' || saved === 'light' ? saved : fallback);
         })();
     </script>
     {% feed_meta %}
-    {% seo %}
+    {% seo title=false %}
 </head>
 <body>
-    {{ content }}
-
-    <script>
-        // Scroll behavior to fade header - listens to window scroll
-        const headerFull = document.querySelector('.cv-header-full');
-        
-        if (headerFull) {
-            window.addEventListener('scroll', function() {
-                if (window.scrollY > 100) {
-                    headerFull.classList.add('hidden');
-                } else {
-                    headerFull.classList.remove('hidden');
-                }
-            }, { passive: true });
-        }
-    </script>
+    <div class="page">
+        {{ content }}
+    </div>
+    <script src="/res/script.js"></script>
 </body>
 </html>

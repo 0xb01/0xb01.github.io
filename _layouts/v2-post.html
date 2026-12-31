@@ -1,159 +1,118 @@
+{%- assign default_theme = site.data.site.default_theme | default: 'light' -%}
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="{{ default_theme }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ page.title }} | {{ site.title }}</title>
+    <title>{{ page.title }} | {{ site.data.site.title }} &mdash; {{ site.data.site['title-alt'] }}</title>
     <link rel="icon" type="image/svg+xml" href="{{ site.favicon }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/res/style.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script>
         (function() {
-            const savedTheme = localStorage.getItem('site-theme');
-            if (savedTheme) {
-                document.documentElement.setAttribute('data-theme', savedTheme);
-            } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
-                document.documentElement.setAttribute('data-theme', 'light');
-            } else {
-                document.documentElement.setAttribute('data-theme', 'dark');
-            }
+            var saved = localStorage.getItem('site-theme');
+            var fallback = '{{ default_theme }}';
+            document.documentElement.setAttribute('data-theme', saved === 'dark' || saved === 'light' ? saved : fallback);
         })();
     </script>
+    {% feed_meta %}
+    {% seo title=false %}
 </head>
-<body class="blog-view">
-    <div id="scrollProgressBar" class="scroll-progress-bar" aria-hidden="true"></div>
-    {% include mobile-header.html %}
-    <div class="mobile-overlay" id="mobileOverlay" onclick="closeAllMobileSidebars()"></div>
-    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
-    <div class="container">
-        {% include sidebar.html %}
+<body class="is-post">
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-        <!-- Column 2: Main Content -->
-        <main class="column column-2" id="mainContent">
-            <!-- Blog Post Content -->
-            <section class="section blog-post-section" id="blogPostContent">
-                <div class="blog-header">
-                    <button class="back-btn" onclick="goBackToBlog()">
-                        <i class="fas fa-arrow-left"></i> Blog
-                    </button>
+    <div class="page">
+        <header class="site-header">
+            <a href="/" class="site-brand">{{ site.data.site.title | default: site.title }}</a>
+            <nav class="site-nav" aria-label="Primary">
+                {%- for nav in site.data.site.navigation -%}
+                    {%- if nav.route == 'home' -%}
+                        <a href="/">{{ nav.label }}</a>
+                    {%- else -%}
+                        <a href="/#{{ nav.route }}"{% if nav.route == 'writing' %} class="active"{% endif %}>{{ nav.label }}</a>
+                    {%- endif -%}
+                {%- endfor -%}
+                <button type="button" class="theme-btn" id="themeToggle" onclick="toggleTheme()" aria-label="Toggle color theme">dark</button>
+            </nav>
+        </header>
+
+        <main>
+            <div class="post-back">
+                <a href="/#writing" class="plain-link">&larr; writing</a>
+            </div>
+
+            <article class="post-article">
+                <header class="post-header">
+                    <h1 class="post-title">{{ page.title }}</h1>
+                    <div class="post-meta">
+                        <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%b %d, %Y" }}</time>
+                        {%- assign words = page.content | strip_html | number_of_words -%}
+                        {%- assign reading_time = words | divided_by: 200 | plus: 1 -%}
+                        <span>&middot;</span>
+                        <span>{{ reading_time }} min read</span>
+                        {%- if page.categories and page.categories.size > 0 -%}
+                            <span>&middot;</span>
+                            <span>{{ page.categories | join: ", " }}</span>
+                        {%- endif -%}
+                    </div>
+                </header>
+
+                <div class="prose">
+                    {{ content }}
                 </div>
-                <article class="blog-post-full" id="blogPostFull">
-                    <div class="blog-post-meta">
-                        <h1 class="blog-post-title-single">{{ page.title }}</h1>
-                        <div class="blog-post-meta-details">
-                            <time class="blog-post-date-full" datetime="{{ page.date | date_to_xmlschema }}">
-                                <i class="fas fa-calendar-alt"></i> {{ page.date | date: "%B %d, %Y" }}
-                            </time>
-                            {%- assign words = page.content | strip_html | number_of_words -%}
-                            {%- assign reading_time = words | divided_by: 200 | plus: 1 -%}
-                            <span class="blog-post-reading-time">
-                                <i class="fas fa-clock"></i> {{ reading_time }} min read
-                            </span>
-                        </div>
-                    </div>
-                    <div class="blog-post-content">
-                        {{ content }}
-                    </div>
 
-                    <!-- Share Section -->
-                    <div class="share-section">
-                        <div class="share-url">
-                            <span>{{ page.url | prepend: site.url }}</span>
-                        </div>
-                        <div class="share-buttons">
-                            <span class="share-label">Share:</span>
-                            <a href="https://twitter.com/intent/tweet?url={{ page.url | prepend: site.url | url_encode }}&text={{ page.title | url_encode }}&via={{ site.twitter.username | default: 'AuthenticEgg' }}" class="share-btn" target="_blank" rel="noopener" aria-label="Share on X">
-                                <i class="fab fa-x-twitter"></i>
-                            </a>
-                            <a href="https://www.facebook.com/sharer/sharer.php?u={{ page.url | prepend: site.url | url_encode }}" class="share-btn" target="_blank" rel="noopener" aria-label="Share on Facebook">
-                                <i class="fab fa-facebook-f"></i>
-                            </a>
-                            <a href="https://www.linkedin.com/shareArticle?mini=true&url={{ page.url | prepend: site.url | url_encode }}&title={{ page.title | url_encode }}" class="share-btn" target="_blank" rel="noopener" aria-label="Share on LinkedIn">
-                                <i class="fab fa-linkedin-in"></i>
-                            </a>
-                            <a href="https://reddit.com/submit?url={{ page.url | prepend: site.url | url_encode }}&title={{ page.title | url_encode }}" class="share-btn" target="_blank" rel="noopener" aria-label="Share on Reddit">
-                                <i class="fab fa-reddit-alien"></i>
-                            </a>
-                            <button class="share-btn" onclick="copyUrl()" aria-label="Copy link">
-                                <i class="fas fa-link"></i>
-                            </button>
-                        </div>
+                <footer class="post-footer">
+                    <a href="/#writing" class="plain-link">&larr; all posts</a>
+                    <button type="button" class="inline-btn" onclick="copyText(window.location.href, 'Link copied')">copy link</button>
+                </footer>
+
+                {%- if page.previous or page.next -%}
+                <nav class="post-pager" aria-label="Adjacent posts">
+                    <div>
+                        {%- if page.previous -%}
+                            <span class="mono faint">prev: </span>
+                            <a href="{{ page.previous.url }}">{{ page.previous.title }}</a>
+                        {%- endif -%}
                     </div>
-                </article>
-            </section>
+                    <div>
+                        {%- if page.next -%}
+                            <span class="mono faint">next: </span>
+                            <a href="{{ page.next.url }}">{{ page.next.title }}</a>
+                        {%- endif -%}
+                    </div>
+                </nav>
+                {%- endif -%}
+            </article>
         </main>
+
+        {% include site-footer.html %}
     </div>
-
-    <!-- Mobile Bottom Navigation Bar -->
-    {% include mobile-bottom-nav.html %}
-
-    <!-- Scroll to Top Button -->
-    <button class="scroll-to-top-btn" id="scrollToTopBtn" onclick="scrollToTop()" aria-label="Scroll to top">
-        <i class="fas fa-chevron-up"></i>
-    </button>
 
     {% include image-lightbox.html %}
 
     <script src="/res/script.js"></script>
+    {%- if content contains 'language-mermaid' -%}
     <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.0/dist/mermaid.min.js"></script>
     <script>
-        mermaid.initialize({ startOnLoad: false, theme: 'default' });
-
-        // Copy URL function
-        function copyUrl() {
-            const url = window.location.href;
-            navigator.clipboard.writeText(url).then(() => {
-                // Show feedback
-                const btn = event.currentTarget;
-                const originalIcon = btn.innerHTML;
-                btn.innerHTML = '<i class="fas fa-check"></i>';
-                btn.style.backgroundColor = 'var(--accent-color)';
-                btn.style.color = 'white';
-                setTimeout(() => {
-                    btn.innerHTML = originalIcon;
-                    btn.style.backgroundColor = '';
-                    btn.style.color = '';
-                }, 2000);
-            }).catch(err => {
-                console.error('Failed to copy:', err);
-                // Fallback for older browsers
-                const textArea = document.createElement('textarea');
-                textArea.value = url;
-                document.body.appendChild(textArea);
-                textArea.select();
-                document.execCommand('copy');
-                document.body.removeChild(textArea);
-            });
-        }
-
-        // Initialize Mermaid on page load for direct URL access
         document.addEventListener('DOMContentLoaded', function() {
-            setTimeout(function() {
-                if (typeof mermaid !== 'undefined') {
-                    const mermaidCodes = document.querySelectorAll('code.language-mermaid');
-                    mermaidCodes.forEach((code, index) => {
-                        const pre = code.parentElement;
-                        const div = document.createElement('div');
-                        div.className = 'mermaid';
-                        div.textContent = code.textContent.trim();
-                        pre.parentNode.replaceChild(div, pre);
-                    });
-
-                    mermaid.initialize({ startOnLoad: false, theme: 'default' });
-                    const mermaidDivs = document.querySelectorAll('.mermaid');
-                    mermaidDivs.forEach((div, i) => {
-                        if (!div.querySelector('svg')) {
-                            mermaid.render(`mermaid-${i}`, div.textContent).then(({ svg }) => {
-                                div.innerHTML = svg;
-                            });
-                        }
-                    });
-                }
-            }, 300);
+            if (typeof mermaid === 'undefined') return;
+            var blocks = document.querySelectorAll('code.language-mermaid');
+            if (!blocks.length) return;
+            blocks.forEach(function(code) {
+                var pre = code.parentElement;
+                var div = document.createElement('div');
+                div.className = 'mermaid';
+                div.textContent = code.textContent.trim();
+                pre.parentNode.replaceChild(div, pre);
+            });
+            var theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'neutral';
+            mermaid.initialize({ startOnLoad: false, theme: theme });
+            document.querySelectorAll('.mermaid').forEach(function(div, i) {
+                mermaid.render('mermaid-svg-' + i, div.textContent).then(function(res) {
+                    div.innerHTML = res.svg;
+                });
+            });
         });
     </script>
+    {%- endif -%}
 </body>
 </html>

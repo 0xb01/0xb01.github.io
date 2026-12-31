@@ -1,0 +1,8 @@
+<footer class="site-footer no-print">
+    <span>{{ site.data.site.domain }} &middot; {{ 'now' | date: '%Y' }}</span>
+    <span>
+        {%- for link in site.data.site.footer_links -%}
+            <a href="{{ link.url }}">{{ link.label }}</a>{% unless forloop.last %} &middot; {% endunless %}
+        {%- endfor -%}
+    </span>
+</footer>

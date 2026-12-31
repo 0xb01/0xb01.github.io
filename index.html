@@ -1,126 +1,448 @@
 ---
 layout: v2
-title: "Banikaz • Principal Software Engineer"
+title: "banikaz — John Nichols Ranara"
 description: "Multi-platform engineer specializing in low-level automation, desktop application architectures, and robust backend ecosystems."
 image: /res/me.jpg
 ---
-{% include mobile-header.html %}
+{%- assign profile = site.data.profile -%}
+{%- assign cfg = site.data.site -%}
+{%- assign gh_user = profile.github.username | default: '0xb01' -%}
+{%- assign gh_prefix = 'github.com/' | append: gh_user -%}
 
-<!-- Mobile Overlay -->
-<div class="mobile-overlay" id="mobileOverlay" onclick="closeAllMobileSidebars()"></div>
+<div class="page">
+    <header class="site-header">
+        <a href="#home" class="site-brand" onclick="showView('home', event)">{{ cfg.title | default: site.title }}</a>
+        <nav class="site-nav" aria-label="Primary">
+            {%- for nav in cfg.navigation -%}
+                <a href="#{{ nav.route }}" data-nav="{{ nav.route }}"{% if forloop.first %} class="active"{% endif %} onclick="showView('{{ nav.route }}', event)">{{ nav.label }}</a>
+            {%- endfor -%}
+            <button type="button" class="theme-btn" id="themeToggle" onclick="toggleTheme()" aria-label="Toggle color theme">dark</button>
+        </nav>
+    </header>
 
-<div class="container">
-    {% include sidebar.html %}
+    <main>
+        <!-- ================================================================
+             HOME VIEW (section order driven by _data/site.yml -> home.sections)
+             ================================================================ -->
+        <div id="view-home" class="view active">
+            <!-- Intro -->
+            <section class="intro-section">
+                <p class="intro-lead">
+                    <strong>{{ profile.name }}</strong>{% if profile.alias %} ({{ profile.alias }}){% endif %} — {{ profile.role }} based in {{ profile.location }}. {{ profile.bio }}
+                </p>
+                <p class="intro-links">
+                    <span class="status-inline">
+                        <span class="status-dot" aria-hidden="true"></span>
+                        {{ profile.status }}
+                    </span>
+                    <span class="sep">&middot;</span>
+                    <span id="liveClock" class="mono muted"
+                          data-timezone="{{ profile.schedule.timezone }}"
+                          data-tz-abbr="{{ profile.schedule.abbr | default: 'UTC' }}"
+                          data-schedule='{{ profile.schedule.slots | jsonify }}'>{{ profile.contact.timezone_label }}</span>
+                </p>
+                <p class="intro-links">
+                    <button type="button" class="inline-btn" onclick="copyText('{{ profile.contact.email }}', 'Email copied')">{{ profile.contact.email }}</button>
+                    {%- for social in profile.socials -%}
+                        {%- if social.show != false -%}
+                            <span class="sep">&middot;</span>
+                            <a href="{{ social.url }}" target="_blank" rel="noopener noreferrer">{{ social.label }}</a>
+                        {%- endif -%}
+                    {%- endfor -%}
+                </p>
+            </section>
 
-    <!-- Column 2: Main Content -->
-    <main class="column column-2" id="mainContent">
-        <!-- Home / Overview View -->
-        <div class="home-content" id="homeContent">
-            {% include hero.html %}
-            {% include about.html %}
+            {%- if cfg.home.show_github_activity -%}
+            <!-- GitHub Contribution Activity -->
+            <section class="home-section github-section" id="githubActivitySection" aria-label="GitHub Activity">
+                <div class="section-head">
+                    <h2>github activity</h2>
+                    <a href="https://github.com/{{ gh_user }}" target="_blank" rel="noopener noreferrer" class="section-action">@{{ gh_user }} &nearr;</a>
+                </div>
+                <div class="gh-box">
+                    <div class="gh-scroll">
+                        <div class="gh-grid" id="ghHeatmapGrid"
+                             data-username="{{ gh_user }}"
+                             data-weeks="{{ profile.github.weeks | default: 52 }}"
+                             aria-label="GitHub contributions heatmap"></div>
+                    </div>
+                    <div class="gh-footer">
+                        <span id="ghHeatmapSummary" class="mono muted">Loading activity...</span>
+                        <div class="gh-legend" aria-hidden="true">
+                            <span>less</span>
+                            <span class="gh-cell lvl-0"></span>
+                            <span class="gh-cell lvl-1"></span>
+                            <span class="gh-cell lvl-2"></span>
+                            <span class="gh-cell lvl-3"></span>
+                            <span class="gh-cell lvl-4"></span>
+                            <span>more</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            {%- endif -%}
+
+            {%- for sec in cfg.home.sections -%}
+                {%- case sec -%}
+                {%- when 'experience' -%}
+                <!-- Experience -->
+                <section class="home-section" id="home-experience">
+                    <div class="section-head">
+                        <h2>experience</h2>
+                        <a href="#cv" class="section-action" onclick="showView('cv', event)">full cv &rarr;</a>
+                    </div>
+                    <div class="plain-list">
+                        {%- for job in site.data.experience -%}
+                            {%- if job.show_in == 'both' or job.show_in == 'home' or job.show_in == 'work' -%}
+                            <details class="exp-item"{% if forloop.first and cfg.home.expand_first_experience %} open{% endif %}>
+                                <summary class="exp-summary">
+                                    <span class="exp-title">
+                                        <strong>{{ job.position }}</strong>
+                                        <span class="muted"> &middot; {{ job.company }}</span>
+                                    </span>
+                                    <span class="leader" aria-hidden="true"></span>
+                                    <span class="mono meta-right">{{ job.period }}</span>
+                                </summary>
+                                <div class="exp-body">
+                                    <ul class="plain-bullets">
+                                        {%- for task in job.responsibilities -%}
+                                            <li>{{ task }}</li>
+                                        {%- endfor -%}
+                                    </ul>
+                                    {%- if job.stack and job.stack.size > 0 -%}
+                                        <p class="exp-meta-line">
+                                            <span class="muted">stack: </span>
+                                            {%- for t in job.stack -%}
+                                                <button type="button" class="tag-link" onclick="filterProjectsByTech('{{ t }}')">{{ t }}</button>{% unless forloop.last %}<span class="muted">, </span>{% endunless %}
+                                            {%- endfor -%}
+                                        </p>
+                                    {%- endif -%}
+                                    {%- if job.references and job.references.size > 0 -%}
+                                        <p class="exp-meta-line">
+                                            <span class="muted">links: </span>
+                                            {%- for ref in job.references -%}
+                                                <a href="{{ ref.url }}" target="_blank" rel="noopener noreferrer">{{ ref.title }} &nearr;</a>{% unless forloop.last %}<span class="muted"> &middot; </span>{% endunless %}
+                                            {%- endfor -%}
+                                        </p>
+                                    {%- endif -%}
+                                </div>
+                            </details>
+                            {%- endif -%}
+                        {%- endfor -%}
+                    </div>
+                </section>
+
+                {%- when 'education' -%}
+                <!-- Education -->
+                <section class="home-section" id="home-education">
+                    <div class="section-head">
+                        <h2>education</h2>
+                    </div>
+                    <div class="plain-list">
+                        {%- for edu in site.data.education -%}
+                        <div class="edu-item">
+                            <div class="leader-row">
+                                <span>
+                                    <strong>{{ edu.degree }}</strong>
+                                    <span class="muted"> &middot; {{ edu.school }}</span>
+                                </span>
+                                <span class="leader" aria-hidden="true"></span>
+                                <span class="mono meta-right">{{ edu.period }}</span>
+                            </div>
+                            {%- if edu.achievements and edu.achievements.size > 0 -%}
+                            <ul class="plain-bullets edu-achievements">
+                                {%- for item in edu.achievements -%}
+                                    <li>{{ item }}</li>
+                                {%- endfor -%}
+                            </ul>
+                            {%- endif -%}
+                        </div>
+                        {%- endfor -%}
+                    </div>
+                </section>
+
+                {%- when 'projects' -%}
+                <!-- Projects -->
+                {%- assign proj_limit = cfg.home.projects_limit | default: 6 -%}
+                <section class="home-section" id="home-projects">
+                    <div class="section-head">
+                        <h2>projects</h2>
+                        <a href="#projects" class="section-action" onclick="showView('projects', event)">all {{ site.data.projects.size }} &rarr;</a>
+                    </div>
+                    <ul class="plain-list">
+                        {%- for project in site.data.projects limit: proj_limit -%}
+                        <li class="proj-row">
+                            <div class="leader-row">
+                                <span class="proj-name-wrap">
+                                    {%- if project.visibility == 'public' and project.url != '' -%}
+                                        <a href="{{ project.url }}"{% if project.url contains 'http' %} target="_blank" rel="noopener noreferrer"{% endif %} class="proj-link">{{ project.name }}</a>
+                                    {%- else -%}
+                                        <strong>{{ project.name }}</strong>
+                                        <span class="mono faint">({{ project.visibility }})</span>
+                                    {%- endif -%}
+                                    {%- if project.url contains gh_prefix -%}
+                                        {%- assign repo_slug = project.url | split: "github.com/" | last -%}
+                                        <span class="gh-stars" data-github-repo="{{ repo_slug }}"></span>
+                                    {%- endif -%}
+                                </span>
+                                <span class="leader" aria-hidden="true"></span>
+                                <span class="mono meta-right">{% if project.primary %}{{ project.primary }} &middot; {% endif %}{{ project.year }}</span>
+                            </div>
+                            <p class="row-desc">{{ project.description }}</p>
+                        </li>
+                        {%- endfor -%}
+                    </ul>
+                </section>
+
+                {%- when 'writing' -%}
+                <!-- Writing -->
+                <section class="home-section" id="home-writing">
+                    <div class="section-head">
+                        <h2>writing</h2>
+                        <a href="#writing" class="section-action" onclick="showView('writing', event)">all {{ site.posts.size }} &rarr;</a>
+                    </div>
+                    {%- if site.posts.size > 0 -%}
+                    <ul class="plain-list writing-list">
+                        {%- for post in site.posts -%}
+                        <li class="leader-row writing-row">
+                            <a href="{{ post.url }}" class="writing-link">{{ post.title }}</a>
+                            <span class="leader" aria-hidden="true"></span>
+                            <time class="mono meta-right" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %d, %Y" }}</time>
+                        </li>
+                        {%- endfor -%}
+                    </ul>
+                    {%- else -%}
+                    <p class="muted">No posts published yet.</p>
+                    {%- endif -%}
+                </section>
+                {%- endcase -%}
+            {%- endfor -%}
         </div>
 
-        <!-- Work Experience Section -->
-        <section class="section work-experience" id="workExperienceSection">
-            {% include calculate-total-experience.html context='work' %}
-            <div class="timeline">
-                {% include experience-items.html context='work' %}
+        <!-- ================================================================
+             PROJECTS VIEW
+             ================================================================ -->
+        <section id="view-projects" class="view" aria-label="All Projects">
+            <div class="view-head">
+                <h1>{{ cfg.pages.projects.title }}</h1>
+                <p class="muted">{{ cfg.pages.projects.subtitle }} ({{ site.data.projects.size }} total)</p>
             </div>
-        </section>
 
-        <!-- Education Section -->
-        <section class="section education" id="educationSection">
-            <h3 class="section-title-clean"><i class="fas fa-graduation-cap"></i> Education</h3>
-            <div class="timeline">
-                {% include education-items.html context='work' %}
-            </div>
-        </section>
-
-        <!-- Projects Section -->
-        {% include projects.html %}
-
-        <!-- Blog Section -->
-        <section class="section blog-section hidden" id="blogSection">
-            <div class="blog-header-new">
-                <div class="blog-header-content">
-                    <h2 class="blog-headline"><i class="fas fa-pen-fancy"></i> Technical Notes & Deep Dives</h2>
-                    <p class="blog-subheadline">Engineering articles, tutorials, system design notes, and software investigations.</p>
+            <div class="filter-bar">
+                <input type="search" id="projectSearch" class="plain-input" placeholder="filter by name, tech, or description..." oninput="applyProjectFilters()" aria-label="Filter projects">
+                <div class="filter-tabs" role="group" aria-label="Filter by visibility">
+                    <button type="button" class="filter-btn active" data-vis="all" onclick="setVisFilter('all')">all</button>
+                    <button type="button" class="filter-btn" data-vis="public" onclick="setVisFilter('public')">public</button>
+                    <button type="button" class="filter-btn" data-vis="private" onclick="setVisFilter('private')">private</button>
+                    <button type="button" class="filter-btn" data-vis="closed" onclick="setVisFilter('closed')">closed</button>
                 </div>
             </div>
 
-            <div class="blog-posts-grid">
-                {% for post in site.posts %}
-                <article class="blog-card" onclick="showBlogPostFromList(this)" data-url="{{ post.url }}">
-                    <div class="blog-card-badge">
-                        {%- if post.categories -%}
-                            {{ post.categories[0] }}
-                        {%- else -%}
-                            Post
+            <div id="activeTechNotice" class="active-filter-notice hidden">
+                <span id="activeTechLabel" class="mono"></span>
+                <button type="button" class="inline-btn" onclick="clearProjectFilters()">clear</button>
+            </div>
+
+            <ul class="plain-list" id="projectsList">
+                {%- for project in site.data.projects -%}
+                <li class="proj-row proj-entry"
+                    data-visibility="{{ project.visibility }}"
+                    data-year="{{ project.year }}"
+                    data-tech="{{ project.stack | join: ',' | downcase }}"
+                    data-search="{{ project.name | downcase }} {{ project.description | downcase }} {{ project.stack | join: ' ' | downcase }} {{ project.year }}">
+                    <div class="leader-row">
+                        <span class="proj-name-wrap">
+                            {%- if project.visibility == 'public' and project.url != '' -%}
+                                <a href="{{ project.url }}"{% if project.url contains 'http' %} target="_blank" rel="noopener noreferrer"{% endif %} class="proj-link">{{ project.name }} &nearr;</a>
+                            {%- else -%}
+                                <strong>{{ project.name }}</strong>
+                                <span class="mono faint">({{ project.visibility }})</span>
+                            {%- endif -%}
+                            {%- if project.url contains gh_prefix -%}
+                                {%- assign repo_slug = project.url | split: "github.com/" | last -%}
+                                <span class="gh-stars" data-github-repo="{{ repo_slug }}"></span>
+                            {%- endif -%}
+                        </span>
+                        <span class="leader" aria-hidden="true"></span>
+                        <span class="mono meta-right">{{ project.year }}</span>
+                    </div>
+                    <p class="row-desc">{{ project.description }}</p>
+                    <p class="proj-tags">
+                        {%- for tech in project.stack -%}
+                            <button type="button" class="tag-link" onclick="filterProjectsByTech('{{ tech }}')">{{ tech }}</button>{% unless forloop.last %}<span class="muted">, </span>{% endunless %}
+                        {%- endfor -%}
+                    </p>
+                </li>
+                {%- endfor -%}
+            </ul>
+            <p id="projectsEmpty" class="muted hidden">No matching projects.</p>
+        </section>
+
+        <!-- ================================================================
+             WRITING VIEW
+             ================================================================ -->
+        <section id="view-writing" class="view" aria-label="Writing">
+            <div class="view-head">
+                <h1>{{ cfg.pages.writing.title }}</h1>
+                <p class="muted">{{ cfg.pages.writing.subtitle }}</p>
+            </div>
+            <div class="plain-list writing-archive">
+                {%- for post in site.posts -%}
+                    {%- assign words = post.content | strip_html | number_of_words -%}
+                    {%- assign reading_time = words | divided_by: 200 | plus: 1 -%}
+                <article class="archive-item">
+                    <div class="mono faint archive-meta">
+                        <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %d, %Y" }}</time>
+                        <span>&middot;</span>
+                        <span>{{ reading_time }} min read</span>
+                        {%- if post.categories and post.categories.size > 0 -%}
+                            <span>&middot;</span>
+                            <span>{{ post.categories[0] }}</span>
                         {%- endif -%}
                     </div>
-                    <h3 class="blog-card-title">{{ post.title }}</h3>
-                    <p class="blog-card-excerpt">{{ post.excerpt | strip_html | truncatewords: 25 }}</p>
-                    <div class="blog-card-meta">
-                        <span class="blog-card-date">
-                            <i class="fas fa-calendar-alt"></i>
-                            {{ post.date | date: "%b %d, %Y" }}
-                        </span>
-                        {%- assign words = post.content | strip_html | number_of_words -%}
-                        {%- assign reading_time = words | divided_by: 200 | plus: 1 -%}
-                        <span class="blog-card-reading-time">
-                            <i class="fas fa-clock"></i>
-                            {{ reading_time }} min read
-                        </span>
-                        <span class="blog-card-read-more">
-                            Read <i class="fas fa-arrow-right"></i>
-                        </span>
-                    </div>
+                    <h2 class="archive-title"><a href="{{ post.url }}">{{ post.title }}</a></h2>
+                    <p class="row-desc">{{ post.excerpt | strip_html | truncatewords: 28 }}</p>
                 </article>
-                {% endfor %}
+                {%- endfor -%}
             </div>
-
-            {% if site.posts.size == 0 %}
-            <div class="blog-empty">
-                <i class="fas fa-inbox"></i>
-                <p>No blog posts published yet. Check back soon!</p>
-            </div>
-            {% endif %}
         </section>
 
-        <!-- Single Blog Post Dynamic Reader View -->
-        <section class="section blog-post-section hidden" id="blogPostContent">
-            <div class="blog-header-new">
-                <button class="back-btn-new" onclick="goBackToBlog()">
-                    <i class="fas fa-arrow-left"></i>
-                    <span>Back to Writing</span>
-                </button>
+        <!-- ================================================================
+             CV / RESUME VIEW
+             ================================================================ -->
+        <section id="view-cv" class="view" aria-label="Curriculum Vitae">
+            <div class="cv-bar no-print">
+                <h1>{{ cfg.pages.cv.title }}</h1>
+                <button type="button" class="plain-btn" onclick="window.print()">{{ cfg.pages.cv.print_label }}</button>
             </div>
-            <article class="blog-post-full" id="blogPostFull">
-                <!-- Content loaded dynamically -->
-            </article>
+
+            <div class="cv-doc">
+                <header class="cv-header">
+                    <h2 class="cv-name">{{ profile.name }}</h2>
+                    <p class="cv-role">{{ profile.cv_title }}</p>
+                    <p class="mono cv-contact">
+                        {{ profile.location }}
+                        &middot; {{ profile.contact.email }}
+                        &middot; {{ profile.contact.phone }}
+                        &middot; {{ profile.contact.website }}
+                    </p>
+                </header>
+
+                <div class="cv-block">
+                    <h3>summary</h3>
+                    <p>{{ profile.resume_summary }}</p>
+                </div>
+
+                <div class="cv-block">
+                    <h3>experience</h3>
+                    {%- for job in site.data.experience -%}
+                        {%- if job.show_in == 'both' or job.show_in == 'cv' or job.show_in == 'resume' -%}
+                        <div class="cv-entry">
+                            <div class="leader-row">
+                                <strong>{{ job.position }}</strong>
+                                <span class="leader" aria-hidden="true"></span>
+                                <span class="mono meta-right">{{ job.period }}</span>
+                            </div>
+                            <p class="cv-org">{{ job.company }}</p>
+                            <ul class="plain-bullets">
+                                {%- for task in job.responsibilities -%}
+                                    <li>{{ task }}</li>
+                                {%- endfor -%}
+                            </ul>
+                        </div>
+                        {%- endif -%}
+                    {%- endfor -%}
+                </div>
+
+                <div class="cv-block">
+                    <h3>education</h3>
+                    {%- for edu in site.data.education -%}
+                    <div class="cv-entry">
+                        <div class="leader-row">
+                            <strong>{{ edu.degree }}</strong>
+                            <span class="leader" aria-hidden="true"></span>
+                            <span class="mono meta-right">{{ edu.period }}</span>
+                        </div>
+                        <p class="cv-org">{{ edu.school }}</p>
+                        {%- if edu.achievements and edu.achievements.size > 0 -%}
+                        <ul class="plain-bullets">
+                            {%- for item in edu.achievements -%}
+                                <li>{{ item }}</li>
+                            {%- endfor -%}
+                        </ul>
+                        {%- endif -%}
+                    </div>
+                    {%- endfor -%}
+                </div>
+
+                <div class="cv-block">
+                    <h3>skills &amp; tools</h3>
+                    <div class="cv-skills">
+                        {%- for cat in site.data.techstack.categories -%}
+                            {%- if cat.show != false -%}
+                            <p class="cv-skill-row">
+                                <strong>{{ cat.name }}:</strong>
+                                <span class="muted">{{ cat.items | join: ", " }}</span>
+                            </p>
+                            {%- endif -%}
+                        {%- endfor -%}
+                    </div>
+                </div>
+            </div>
         </section>
 
-        <!-- Contact Section -->
-        {% include contact.html %}
+        <!-- ================================================================
+             CONTACT VIEW
+             ================================================================ -->
+        <section id="view-contact" class="view" aria-label="Contact">
+            <div class="view-head">
+                <h1>{{ cfg.pages.contact.title }}</h1>
+                <div class="contact-note-plain">
+                    {{ profile.contact_form.note | markdownify }}
+                </div>
+            </div>
 
-        <!-- Resume Section -->
-        {% include resume.html %}
+            <div class="contact-direct">
+                <div class="leader-row">
+                    <span class="mono muted">email</span>
+                    <span class="leader" aria-hidden="true"></span>
+                    <button type="button" class="inline-btn" onclick="copyText('{{ profile.contact.email }}', 'Email copied')">{{ profile.contact.email }}</button>
+                </div>
+                <div class="leader-row">
+                    <span class="mono muted">phone</span>
+                    <span class="leader" aria-hidden="true"></span>
+                    <button type="button" class="inline-btn" onclick="copyText('{{ profile.contact.phone }}', 'Phone copied')">{{ profile.contact.phone }}</button>
+                </div>
+                <div class="leader-row">
+                    <span class="mono muted">location</span>
+                    <span class="leader" aria-hidden="true"></span>
+                    <span>{{ profile.location }} ({{ profile.contact.timezone_label }})</span>
+                </div>
+            </div>
+
+            <form class="plain-form" id="contactForm" action="{{ profile.contact_form.formspree_url }}" method="POST">
+                <div class="form-grid">
+                    <label>
+                        <span class="mono label-txt">name</span>
+                        <input type="text" name="name" required placeholder="{{ profile.contact_form.placeholders.name }}">
+                    </label>
+                    <label>
+                        <span class="mono label-txt">email</span>
+                        <input type="email" name="email" required placeholder="{{ profile.contact_form.placeholders.email }}">
+                    </label>
+                </div>
+                <label>
+                    <span class="mono label-txt">subject</span>
+                    <input type="text" name="subject" required placeholder="{{ profile.contact_form.placeholders.subject }}">
+                </label>
+                <label>
+                    <span class="mono label-txt">message</span>
+                    <textarea name="message" rows="5" required placeholder="{{ profile.contact_form.placeholders.message }}"></textarea>
+                </label>
+                <button type="submit" class="plain-btn">{{ cfg.pages.contact.submit_label }} &rarr;</button>
+            </form>
+        </section>
     </main>
 
-    {% include tech-stack.html %}
+    {% include site-footer.html %}
 </div>
-
-<!-- Mobile Bottom Navigation Bar -->
-{% include mobile-bottom-nav.html %}
-
-<!-- Resume Back Button -->
-<button class="resume-back-btn" id="resumeBackBtn" onclick="navigateToRoute('home')" aria-label="Back to Home">
-    <i class="fas fa-times"></i>
-</button>
-
-<!-- Scroll to Top Button -->
-<button class="scroll-to-top-btn" id="scrollToTopBtn" onclick="scrollToTop()" aria-label="Scroll to top">
-    <i class="fas fa-chevron-up"></i>
-</button>
-
-<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.0/dist/mermaid.min.js"></script>
