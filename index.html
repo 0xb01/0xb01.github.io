@@ -233,7 +233,7 @@ image: /res/me.jpg
                 <div class="filter-tabs" role="group" aria-label="Filter by visibility">
                     <button type="button" class="filter-btn active" data-vis="all" onclick="setVisFilter('all')">all</button>
                     <button type="button" class="filter-btn" data-vis="public" onclick="setVisFilter('public')">public</button>
-                    <button type="button" class="filter-btn" data-vis="private" onclick="setVisFilter('private')">private</button>
+                    <button type="button" class="filter-btn" data-vis="personal" onclick="setVisFilter('personal')">personal</button>
                     <button type="button" class="filter-btn" data-vis="closed" onclick="setVisFilter('closed')">closed</button>
                 </div>
             </div>
@@ -349,6 +349,14 @@ image: /res/me.jpg
                                     <li>{{ task }}</li>
                                 {%- endfor -%}
                             </ul>
+                            {%- if job.references and job.references.size > 0 -%}
+                            <p class="exp-meta-line cv-links">
+                                <span class="muted">links: </span>
+                                {%- for ref in job.references -%}
+                                    <a href="{{ ref.url }}" target="_blank" rel="noopener noreferrer" class="cv-ref-link"><span class="cv-ref-text">{{ ref.title }} &nearr;</span><span class="cv-ref-url">{{ ref.url }}</span></a>{% unless forloop.last %}<span class="muted"> &middot; </span>{% endunless %}
+                                {%- endfor -%}
+                            </p>
+                            {%- endif -%}
                         </div>
                         {%- endif -%}
                     {%- endfor -%}

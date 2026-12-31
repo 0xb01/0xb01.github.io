@@ -5,13 +5,13 @@
 # ==============================================================================
 
 categories:
-  - name: Languages
+  - name: Spoken Languages
     show: true
     items: [Cebuano (Dialect), English, Filipino, Waray-Waray (Dialect)]
 
   - name: Desktop & Systems
     show: true
-    items: [Bash, Batch, Black Box Reverse Engineering, C#, C++, PowerShell, Rust, Visual Basic .NET, Xojo]
+    items: [.NET, Bash, Batch, Black Box Reverse Engineering, C, C#, C++, Papyrus, PowerShell, Qt, Rust, Visual Basic .NET, Windows Forms, WPF, XAML, Xojo]
 
   - name: AI Assistants
     show: true
@@ -19,11 +19,11 @@ categories:
 
   - name: Backend & APIs
     show: true
-    items: [Cloudflare Workers, Java, Lua, Node.js, PHP, Postman, Python, REST APIs, Steam Web API]
+    items: [ASP.NET Core, Cloudflare Workers, Java, Lua, Node.js, PHP, Postman, Python, REST APIs, Steam Web API]
 
   - name: Frontend & Web
     show: true
-    items: [CSS, HTML, JavaScript, TypeScript, WordPress]
+    items: [Angular, CSS, HTML, JavaScript, Jekyll, Liquid, SCSS, TypeScript, WordPress, XML]
 
   - name: DevOps & Automation
     show: true
@@ -31,7 +31,7 @@ categories:
 
   - name: Mobile & Extensions
     show: true
-    items: [Android SDK, Android Studio, Kotlin, Obsidian API, WebExtensions API]
+    items: [Android SDK, Android Studio, Dart, Kotlin, Obsidian API, WebExtensions API]
 
   - name: IoT & Hardware
     show: true
@@ -39,11 +39,11 @@ categories:
 
   - name: Database
     show: true
-    items: [MySQL, PostgreSQL, SQLite]
+    items: [MySQL, PostgreSQL, SQL, SQLite]
 
   - name: Creative & Media
     show: true
-    items: [Adobe Photoshop, Adobe Premiere Pro, Bethesda Creation Kit, Camtasia, DaVinci Resolve, Final Cut Pro, OBS Studio]
+    items: [Adobe Photoshop, Adobe Premiere Pro, Camtasia, DaVinci Resolve, Final Cut Pro, OBS Studio]
 
 hobbies:
   - Gaming

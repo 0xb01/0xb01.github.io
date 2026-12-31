@@ -86,7 +86,7 @@ strong { font-weight: 600; }
 
 /* Page Container */
 .page {
-    max-width: 660px;
+    max-width: 700px;
     margin: 0 auto;
     padding: 40px 20px 64px;
 }
@@ -255,7 +255,6 @@ strong { font-weight: 600; }
 
 .gh-scroll {
     overflow-x: auto;
-    padding-bottom: 4px;
 }
 
 .gh-grid {
@@ -265,6 +264,7 @@ strong { font-weight: 600; }
     grid-auto-columns: 9px;
     gap: 2.5px;
     width: max-content;
+    margin: 0 auto;
 }
 
 .gh-cell {
@@ -633,6 +633,15 @@ strong { font-weight: 600; }
 .cv-skill-row {
     margin: 0 0 6px;
     font-size: 0.88rem;
+}
+
+.cv-links {
+    margin-top: 6px;
+    overflow-wrap: anywhere;
+}
+
+.cv-ref-url {
+    display: none;
 }
 
 /* Contact */
@@ -1051,6 +1060,8 @@ strong { font-weight: 600; }
     .view { display: none !important; }
     #view-cv { display: block !important; }
     a { color: #000000 !important; text-decoration: none !important; }
+    .cv-ref-text { display: none !important; }
+    .cv-ref-url { display: inline !important; }
     .muted, .faint, .cv-org { color: #333333 !important; }
     .cv-entry { break-inside: avoid; }
 }
